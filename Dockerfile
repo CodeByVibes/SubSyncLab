@@ -9,7 +9,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---- 2. Python environment (needs a compiler for native wheels) -----------
-FROM python:3.11-slim-trixie AS pyenv
+FROM python:3.15-slim-trixie AS pyenv
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential \
@@ -20,7 +20,7 @@ COPY backend/requirements.txt /tmp/requirements.txt
 RUN pip install -r /tmp/requirements.txt
 
 # ---- 3. Runtime -------------------------------------------------------------
-FROM python:3.11-slim-trixie AS runtime
+FROM python:3.15-slim-trixie AS runtime
 
 # Engine extras baked in so the container works offline:
 #   WITH_LAPSE=1    the lapse engine (~32 MB)
