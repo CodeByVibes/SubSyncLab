@@ -3,6 +3,6 @@ assy==6.7
 fastapi>=0.115,<1
 uvicorn>=0.30,<1
 pydantic-settings>=2.16.4,<3
-python-multipart>=0.0.9
+python-multipart>=0.0.34
 charset-normalizer
 psutil>=7.2.2
