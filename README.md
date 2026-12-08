@@ -23,18 +23,31 @@ project and is not affiliated with AutoSubSync.
 
 ## Run it
 
-Copy [`docker-compose.example.yml`](docker-compose.example.yml) to
-`docker-compose.yml` (git-ignored, so your paths stay local), set your media
-folder and `PUID`/`PGID`, then:
+The image is published to GitHub's container registry (`linux/amd64`). Save
+[`docker-compose.example.yml`](docker-compose.example.yml) as `docker-compose.yml`,
+set your media folder and `PUID`/`PGID`, then:
 
 ```sh
-cp docker-compose.example.yml docker-compose.yml
-docker compose up -d --build     # then open http://localhost:8080
+docker compose up -d      # then open http://localhost:8080
 ```
+
+Pin a version with `ghcr.io/codebyvibes/subsynclab:0.1.0` instead of `latest`.
+
+To build from source instead, clone the repo, swap the commented `build: .` lines
+in the compose file, and run `docker compose up -d --build`. `docker-compose.yml`
+is git-ignored, so your paths stay local.
 
 Build arguments: `WITH_LAPSE=0` drops the lapse engine (about 32 MB),
 `WITH_WHISPER=0` keeps lapse but not Whisper (about 162 MB). The full image is
 roughly 1.9 GB, most of it ffmpeg and Qt libraries that upstream depends on.
+
+## Similar projects
+
+Subsyncarr also runs
+these engines in Docker, and works by watching your library and syncing in the
+background. SubSyncLab is the interactive counterpart: you pick a video, preview
+the result in a player, nudge the timing and restore the original if you don't
+like it.
 
 ## Configuration
 
