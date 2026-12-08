@@ -89,6 +89,15 @@ Dependabot bumps the pinned `assy` version. CI then runs real engines
 subtitle offset, so a bump that breaks the adapter or the engines fails before
 merge.
 
+## Releases
+
+Versions follow [Semantic Versioning](https://semver.org/); changes are listed in
+[`CHANGELOG.md`](CHANGELOG.md). To cut a release: move the `[Unreleased]` entries
+under a new version heading with the date, set `__version__` in
+`backend/app/__init__.py`, commit, then tag `vX.Y.Z` and push the tag. The
+release workflow publishes the image to GHCR; then create the GitHub Release
+from the changelog entry.
+
 ## License
 
 GPL-3.0, matching upstream AutoSubSync. See `LICENSE`.

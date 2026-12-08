@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to SubSyncLab are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Versioning notes: the public interface is the Docker image, its environment
+variables (`SUBSYNCLAB_*`), the mounted `/data` layout and the HTTP API. A change
+that breaks any of these is a major bump (a minor bump while the version is
+below 1.0.0). Bumps of the pinned upstream `assy` package are patch or minor,
+depending on whether they change behaviour.
+
+## [Unreleased]
+
+### Changed
+- README documents the published image and similar projects.
+
+## [0.1.0] - 2026-12-08
+
+First public release.
+
+### Added
+- Web UI for [AutoSubSync](https://github.com/denizsafak/AutoSubSync), using the
+  pinned `assy` package from PyPI rather than a fork.
+- Sync with `alass`, `ffsubsync`, `autosubsync` and `lapse` (optionally with
+  Whisper), plus a manual millisecond shift.
+- Library browsing and search under the configured media roots; videos are read
+  in place and paths outside the roots are refused, including via symlinks.
+- Output written next to the video, keeping the language tag style and
+  `forced`/`sdh` flags of the input. The replaced subtitle is kept as `.bak`
+  (`.bak2`, ... if taken) with one-click restore.
+- Subtitle upload for use as sync input.
+- Job queue with live progress and logs over SSE, cancel, batch queueing, and
+  "Clear finished" for the job list.
+- Built-in player to check a subtitle against the video: line and percentage
+  jumps, live nudge saved as a shift, and comparison of synced and original
+  tracks, including uploaded subtitles. Formats browsers cannot play are
+  transcoded with ffmpeg (720p).
+- Persistent rotating log file at `/data/logs/subsynclab.log` and a "Download
+  log" link; `SUBSYNCLAB_LOG_LEVEL` setting.
+- Optional HTTP Basic auth (`SUBSYNCLAB_AUTH_USER`, `SUBSYNCLAB_AUTH_PASSWORD`).
+- Offline-ready `linux/amd64` image with ffmpeg, lapse and the Whisper model baked
+  in, published to `ghcr.io/codebyvibes/subsynclab`, with OCI source and licence
+  labels.
+- `docker-compose.example.yml`, CI with real-engine sync tests, and Dependabot
+  for the upstream pin and other dependencies.
+
+[Unreleased]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/CodeByVibes/SubSyncLab/releases/tag/v0.1.0
