@@ -10,10 +10,18 @@ updates:
     directory: /frontend
     schedule: { interval: weekly }
     labels: [dependencies]
+    ignore:
+      # svelte-check only supports TypeScript 5 and 6 so far.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
     labels: [dependencies]
+    ignore:
+      # Upstream `assy` requires Python < 3.14 (no onnxruntime wheels beyond that).
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
