@@ -50,7 +50,7 @@ jobs:
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       # The slim variant (no lapse/Whisper) keeps CI fast; the full image is built on release.
       - uses: docker/build-push-action@v7
         with:
