@@ -33,7 +33,7 @@ jobs:
             org.opencontainers.image.licenses=GPL-3.0-only
             org.opencontainers.image.title=SubSyncLab
             org.opencontainers.image.description=Web UI for AutoSubSync: sync subtitles for a mounted media library, with a built-in player
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           push: true
