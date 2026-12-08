@@ -1,0 +1,12 @@
+.git
+.venv
+**/__pycache__
+**/node_modules
+frontend/dist
+backend/tests
+backend/data
+data
+*.md
+!README.md
+!THIRD_PARTY.md
+subsynclab-data/assydocker-data/

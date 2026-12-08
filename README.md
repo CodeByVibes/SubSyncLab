@@ -1,0 +1,81 @@
+# SubSyncLab
+
+A web UI for [AutoSubSync](https://github.com/denizsafak/AutoSubSync), in a Docker
+container. Point it at your media library, pick a video, and fix an out-of-sync
+subtitle with `alass`, `ffsubsync`, `autosubsync` or `lapse` (optionally with
+Whisper). Upstream is used as a pinned dependency (`assy` on PyPI), not a fork,
+so its engines stay exactly as upstream ships them. SubSyncLab is an independent
+project and is not affiliated with AutoSubSync.
+
+* Reads videos **in place** from a mounted folder. Nothing is uploaded or copied.
+* Writes the result next to the video as `Movie.<lang>.srt`. The language tag
+  keeps the style of the input (`swe` stays `swe`, `en` stays `en`), as do
+  `forced`/`sdh` flags.
+* The subtitle it replaces is renamed to `Movie.<lang>.srt.bak` (`.bak2`, ... if
+  taken; never overwritten). `.bak` is not a subtitle extension, so Jellyfin and
+  Plex ignore it. One click restores the original.
+* Built-in player to check a subtitle against the video: jump to the next/previous
+  line or to 10–90 % of the film, nudge the timing live and save it as a shift,
+  and compare the synced result with the original. Files the browser cannot play
+  (HEVC, AC3, DTS, ...) are converted on the fly with ffmpeg (720p, uses CPU).
+* Live progress and logs, cancel, batch queueing, manual millisecond shift.
+* Works offline: ffmpeg, lapse and the Whisper model are baked into the image.
+
+## Run it
+
+Copy [`docker-compose.example.yml`](docker-compose.example.yml) to
+`docker-compose.yml` (git-ignored, so your paths stay local), set your media
+folder and `PUID`/`PGID`, then:
+
+```sh
+cp docker-compose.example.yml docker-compose.yml
+docker compose up -d --build     # then open http://localhost:8080
+```
+
+Build arguments: `WITH_LAPSE=0` drops the lapse engine (about 32 MB),
+`WITH_WHISPER=0` keeps lapse but not Whisper (about 162 MB). The full image is
+roughly 1.9 GB, most of it ffmpeg and Qt libraries that upstream depends on.
+
+## Configuration
+
+All settings are environment variables.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PUID`, `PGID` | `1000` | User the app runs as inside the container |
+| `SUBSYNCLAB_MEDIA_ROOTS` | `["/media"]` | JSON list of folders the UI may browse. Paths outside are refused, including via symlinks |
+| `SUBSYNCLAB_DATA_DIR` | `/data` | Job history, uploaded subtitles, scratch space |
+| `SUBSYNCLAB_MAX_CONCURRENT_JOBS` | `1` | Parallel syncs (lapse with Whisper is CPU heavy) |
+| `SUBSYNCLAB_JOB_TTL_HOURS` | `72` | Finished jobs and leftovers are cleaned up after this |
+| `SUBSYNCLAB_LOG_LEVEL` | `INFO` | Log verbosity. Logs go to `docker logs` and to `/data/logs/subsynclab.log` (2 MB x 6 files, rotated). Job output is kept there even after jobs are cleared |
+| `SUBSYNCLAB_AUTH_USER`, `SUBSYNCLAB_AUTH_PASSWORD` | unset | Enable HTTP Basic auth (set both). `/api/health` stays open for the healthcheck |
+
+There is no built-in HTTPS. If you expose the app beyond your LAN, put it
+behind a reverse proxy with TLS and turn on the basic auth.
+
+## Develop
+
+```sh
+uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -r backend/requirements-dev.txt
+# upstream downloads a 376 MB ffmpeg on first use; use the system one instead:
+res=$(.venv/bin/python -c 'import importlib.util as u, pathlib; print(pathlib.Path(u.find_spec("main").origin).parent / "resources")')
+mkdir -p $res/ffmpeg-bin && ln -s $(command -v ffmpeg) $res/ffmpeg-bin/ffmpeg && ln -s $(command -v ffprobe) $res/ffmpeg-bin/ffprobe
+
+cd backend && SUBSYNCLAB_MEDIA_ROOTS='["/path/to/media"]' ../.venv/bin/python -m uvicorn app.main:create_app --factory --port 8080
+cd frontend && npm ci && npm run dev        # proxies /api to :8080
+cd backend && ../.venv/bin/python -m pytest # install espeak-ng for the real-engine tests
+```
+
+The only module that touches upstream internals is `backend/app/sync_worker.py`.
+Each sync runs in its own subprocess, so cancelling kills the whole process tree.
+
+## Keeping up with upstream
+
+Dependabot bumps the pinned `assy` version. CI then runs real engines
+(`backend/tests/test_real_sync.py`) against synthetic speech with a known
+subtitle offset, so a bump that breaks the adapter or the engines fails before
+merge.
+
+## License
+
+GPL-3.0, matching upstream AutoSubSync. See `LICENSE`.

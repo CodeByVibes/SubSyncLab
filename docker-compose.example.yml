@@ -1,0 +1,29 @@
+# Copy to docker-compose.yml and adjust. docker-compose.yml is git-ignored so
+# your own paths and settings stay out of the repository.
+services:
+  subsynclab:
+    build: .
+    image: subsynclab:local
+    container_name: subsynclab
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Files written next to your videos are owned by this user.
+      PUID: 1000
+      PGID: 1000
+      TZ: UTC
+      # SUBSYNCLAB_MAX_CONCURRENT_JOBS: 1
+      # SUBSYNCLAB_LOG_LEVEL: INFO
+      # Optional login (set both):
+      # SUBSYNCLAB_AUTH_USER: admin
+      # SUBSYNCLAB_AUTH_PASSWORD: change-me
+    volumes:
+      # Your library. Subtitles are written next to the videos, so this needs
+      # to be writable; the original subtitle is kept as .bak.
+      - /path/to/your/media:/media
+      # Job history, uploads and logs.
+      - subsynclab-data:/data
+
+volumes:
+  subsynclab-data:

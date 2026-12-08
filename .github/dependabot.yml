@@ -1,0 +1,20 @@
+# Keeps the pinned upstream `assy` package (and everything else) current.
+# Each bump opens a PR; the real-engine tests in CI decide whether it merges.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: { interval: daily }
+    labels: [dependencies, upstream]
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    labels: [dependencies]
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+    labels: [dependencies]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    labels: [dependencies]
