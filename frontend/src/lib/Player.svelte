@@ -156,7 +156,9 @@
 
   function onKey(e: KeyboardEvent) {
     const t = e.target as HTMLElement
-    if (t.tagName === 'SELECT' || t.tagName === 'INPUT' || (t.tagName === 'BUTTON' && e.key === ' ')) return
+    // The seek slider is an <input> too, but it should not swallow the shortcuts.
+    const typing = t.tagName === 'INPUT' && (t as HTMLInputElement).type !== 'range'
+    if (t.tagName === 'SELECT' || typing || (t.tagName === 'BUTTON' && e.key === ' ')) return
     if (e.key === 'Escape') onclose()
     else if (e.key === ' ') (e.preventDefault(), toggle())
     else if (e.key === 'ArrowLeft') (e.preventDefault(), seek(current - 5))
@@ -230,6 +232,7 @@
           onchange={(e) => {
             seek(Number((e.currentTarget as HTMLInputElement).value))
             scrub = null
+            e.currentTarget.blur() // hand the keyboard back to the player shortcuts
           }}
         />
       </div>
