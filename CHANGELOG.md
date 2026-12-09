@@ -22,6 +22,16 @@ depending on whether they change behaviour.
 
 ### Changed
 - The image and CI now run on Python 3.12 (suba requires it).
+- Redesigned web UI: neutral greys with a subtitle-yellow accent instead of
+  the default purple, a top bar, line icons instead of emoji, and the jobs as
+  one list. The player's play/pause and close buttons are icons.
+
+### Removed
+- The player's 10–90 % jump buttons; the seek slider covers this.
+
+### Fixed
+- The player's seek slider can be dragged while the video plays, and the
+  keyboard shortcuts keep working after using it.
 
 ## [0.1.1] - 2026-12-09
 

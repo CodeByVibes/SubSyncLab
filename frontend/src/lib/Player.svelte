@@ -242,10 +242,6 @@
       <div class="flex flex-wrap items-center gap-2">
         <button class={btn} onclick={() => jumpCue(-1)} disabled={!cues.length} title="Previous line (↑)">‹ Line</button>
         <button class={btn} onclick={() => jumpCue(1)} disabled={!cues.length} title="Next line (↓)">Line ›</button>
-        <span class="mx-1 text-xs text-neutral-500">Jump to</span>
-        {#each [10, 30, 50, 70, 90] as pct}
-          <button class={btn} disabled={!duration} onclick={() => seek((duration * pct) / 100)}>{pct}%</button>
-        {/each}
 
         <select class="ml-auto rounded-md border border-neutral-600 bg-neutral-900 px-2 py-1 text-xs" bind:value={trackPath} aria-label="Subtitle">
           {#each tracks as t}<option value={t.path}>{t.label}</option>{/each}

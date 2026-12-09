@@ -15,8 +15,8 @@ project and is not affiliated with AutoSubSync.
   taken; never overwritten). `.bak` is not a subtitle extension, so Jellyfin and
   Plex ignore it. One click restores the original.
 * Built-in player to check a subtitle against the video: jump to the next/previous
-  line or to 10–90 % of the film, nudge the timing live and save it as a shift,
-  and compare the synced result with the original. Files the browser cannot play
+  line, nudge the timing live and save it as a shift, and compare the synced
+  result with the original. Files the browser cannot play
   (HEVC, AC3, DTS, ...) are converted on the fly with ffmpeg (720p, uses CPU).
 * Live progress and logs, cancel, batch queueing, manual millisecond shift.
 * Works offline: ffmpeg, lapse and the Whisper model are baked into the image.
