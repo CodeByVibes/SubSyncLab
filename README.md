@@ -31,7 +31,7 @@ set your media folder and `PUID`/`PGID`, then:
 docker compose up -d      # then open http://localhost:8080
 ```
 
-Pin a version with `ghcr.io/codebyvibes/subsynclab:0.1.1` instead of `latest`.
+Pin a version with `ghcr.io/codebyvibes/subsynclab:0.2.0` instead of `latest`.
 
 To build from source instead, clone the repo, swap the commented `build: .` lines
 in the compose file, and run `docker compose up -d --build`. `docker-compose.yml`

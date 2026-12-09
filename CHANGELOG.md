@@ -13,6 +13,8 @@ depending on whether they change behaviour.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 - [suba](https://github.com/xy3/suba) as a fifth sync engine. It aligns on when
   people speak, so it works across languages, and handles frame-rate drift, cut
@@ -73,6 +75,7 @@ First public release.
 - `docker-compose.example.yml`, CI with real-engine sync tests, and Dependabot
   for the upstream pin and other dependencies.
 
-[Unreleased]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/CodeByVibes/SubSyncLab/releases/tag/v0.1.0
