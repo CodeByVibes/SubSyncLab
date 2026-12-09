@@ -20,6 +20,9 @@
   let src = $state('')
   let current = $state(0) // absolute video time
   let playing = $state(false)
+  // While the seek slider is dragged it follows the pointer, not playback;
+  // otherwise every animation frame would snap the thumb back. Seek on release.
+  let scrub = $state<number | null>(null)
   let resume = true // start playing as soon as the next source is ready
   let notice = $state('')
   let error = $state('')
@@ -218,12 +221,16 @@
     <div class="space-y-3 px-4 py-3">
       <div class="flex items-center gap-3">
         <button class={btn} onclick={toggle}>{playing ? 'Pause' : 'Play'}</button>
-        <span class="w-24 shrink-0 font-mono text-xs tabular-nums">{formatClock(current)} / {formatClock(duration)}</span>
+        <span class="w-24 shrink-0 font-mono text-xs tabular-nums">{formatClock(scrub ?? current)} / {formatClock(duration)}</span>
         <input
-          type="range" min="0" max={duration || 1} step="1" value={current}
+          type="range" min="0" max={duration || 1} step="0.1" value={scrub ?? current}
           class="h-1.5 flex-1 cursor-pointer accent-accent"
           aria-label="Seek"
-          onchange={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
+          oninput={(e) => (scrub = Number((e.currentTarget as HTMLInputElement).value))}
+          onchange={(e) => {
+            seek(Number((e.currentTarget as HTMLInputElement).value))
+            scrub = null
+          }}
         />
       </div>
 
