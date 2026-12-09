@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from './Icon.svelte'
   import { api, basename, cueHtml, formatClock, type Cue, type Job, type MediaInfo, type Track } from './api'
 
   let {
@@ -169,6 +170,7 @@
   }
 
   const btn = 'rounded-md border border-neutral-600 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800 disabled:opacity-40'
+  const iconBtn = 'inline-flex size-7 items-center justify-center rounded-md border border-neutral-600 text-neutral-200 hover:bg-neutral-800'
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -186,7 +188,7 @@
   <div class="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 text-neutral-200 shadow-2xl">
     <div class="flex items-center gap-3 border-b border-neutral-800 px-4 py-2.5">
       <p class="min-w-0 flex-1 truncate text-sm font-medium" title={video}>{basename(video)}</p>
-      <button class={btn} onclick={onclose} aria-label="Close preview">Close</button>
+      <button class={iconBtn} onclick={onclose} aria-label="Close preview" title="Close (Esc)"><Icon name="close" /></button>
     </div>
 
     <div class="relative aspect-video w-full bg-black">
@@ -222,7 +224,7 @@
 
     <div class="space-y-3 px-4 py-3">
       <div class="flex items-center gap-3">
-        <button class={btn} onclick={toggle}>{playing ? 'Pause' : 'Play'}</button>
+        <button class={iconBtn} onclick={toggle} aria-label={playing ? 'Pause' : 'Play'} title="{playing ? 'Pause' : 'Play'} (Space)"><Icon name={playing ? 'pause' : 'play'} /></button>
         <span class="w-24 shrink-0 font-mono text-xs tabular-nums">{formatClock(scrub ?? current)} / {formatClock(duration)}</span>
         <input
           type="range" min="0" max={duration || 1} step="0.1" value={scrub ?? current}
