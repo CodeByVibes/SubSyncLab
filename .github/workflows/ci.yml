@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
           cache-dependency-path: backend/requirements*.txt
       # espeak-ng + ffmpeg enable the real-engine tests (tests/test_real_sync.py),
@@ -28,8 +28,12 @@ jobs:
           mkdir -p "$res/ffmpeg-bin"
           ln -s "$(command -v ffmpeg)" "$res/ffmpeg-bin/ffmpeg"
           ln -s "$(command -v ffprobe)" "$res/ffmpeg-bin/ffprobe"
+      # suba lives in its own directory (its `main.py` would clash with upstream's package).
+      - run: pip install --no-deps --target "$GITHUB_WORKSPACE/.suba" -r backend/requirements-suba.txt
       - run: python -m pytest -q
         working-directory: backend
+        env:
+          SUBSYNCLAB_SUBA_DIR: ${{ github.workspace }}/.suba
 
   frontend:
     runs-on: ubuntu-latest

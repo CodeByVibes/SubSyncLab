@@ -199,7 +199,7 @@
         {/if}
       </div>
 
-      {#if tool !== 'shift'}
+      {#if tool !== 'shift' && tool !== 'suba'}
         <details class="text-sm">
           <summary class="cursor-pointer text-slate-500">More options</summary>
           <div class="mt-3 space-y-3">

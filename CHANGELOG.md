@@ -13,6 +13,16 @@ depending on whether they change behaviour.
 
 ## [Unreleased]
 
+### Added
+- [suba](https://github.com/xy3/suba) as a fifth sync engine. It aligns on when
+  people speak, so it works across languages, and handles frame-rate drift, cut
+  scenes and ad breaks; it refuses instead of guessing when it is not sure. It
+  runs timing-only (no Whisper, no PyAV), adds under 1 MB to the image, and is
+  pinned in `backend/requirements-suba.txt`.
+
+### Changed
+- The image and CI now run on Python 3.12 (suba requires it).
+
 ## [0.1.1] - 2026-12-09
 
 ### Changed

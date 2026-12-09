@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     # inputs, so every job runs inside its own scratch directory.
     scratch_dir: Path | None = None
 
+    # Where suba (a separate pip --target install, because its top-level `main`
+    # module would clash with upstream's `main` package) lives.
+    suba_dir: Path = Path("/opt/suba")
+
     # Built frontend (frontend/dist). Defaults to the repo checkout's build.
     static_dir: Path | None = None
 

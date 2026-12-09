@@ -13,6 +13,7 @@ shipped in the Docker image. Re-check when upstream changes.
 | PyQt6 / PyQt6-Qt6 | GPL-3.0-only / LGPL-3.0 | Transitive dependency of `assy`; no GUI is started. The image ships it trimmed to QtCore (files deleted, nothing modified) |
 | auditok | GPL-3.0 | Transitive dependency of `assy` |
 | [lapse](https://github.com/Schwponaco-org/lapse) | GPL-3.0 | Engine binary downloaded at image build time |
+| [suba](https://github.com/xy3/suba) | Apache-2.0 | Engine, run as a separate CLI process from its own pinned install (`/opt/suba`); without PyAV and without its optional Whisper |
 | [alass](https://github.com/kaegi/alass) | GPL-3.0 | Engine binary shipped inside `assy` |
 | ffmpeg (Debian build, `--enable-gpl`) | GPL-2.0-or-later | Separate executable called as a subprocess |
 | [ffsubsync](https://github.com/smacke/ffsubsync) | MIT | Engine, Python dependency of `assy` |

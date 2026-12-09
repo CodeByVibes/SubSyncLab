@@ -101,6 +101,7 @@ class JobRunner:
                 "output": str(synced), "encoding": opts.get("encoding"),
                 "embedded_subtitles": opts.get("embedded_subtitles"),
                 "shift_ms": opts.get("shift_ms"), "config": opts.get("config") or {},
+                "suba_dir": str(self.settings.suba_dir),
             }
 
             def on_event(event: dict) -> None:

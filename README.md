@@ -2,8 +2,8 @@
 
 A web UI for [AutoSubSync](https://github.com/denizsafak/AutoSubSync), in a Docker
 container. Point it at your media library, pick a video, and fix an out-of-sync
-subtitle with `alass`, `ffsubsync`, `autosubsync` or `lapse` (optionally with
-Whisper). Upstream is used as a pinned dependency (`assy` on PyPI), not a fork,
+subtitle with `alass`, `ffsubsync`, `autosubsync`, `lapse` (optionally with
+Whisper) or [`suba`](https://github.com/xy3/suba). Upstream is used as a pinned dependency (`assy` on PyPI), not a fork,
 so its engines stay exactly as upstream ships them. SubSyncLab is an independent
 project and is not affiliated with AutoSubSync.
 
@@ -59,6 +59,7 @@ All settings are environment variables.
 | `PUID`, `PGID` | `1000` | User the app runs as inside the container |
 | `SUBSYNCLAB_MEDIA_ROOTS` | `["/media"]` | JSON list of folders the UI may browse. Paths outside are refused, including via symlinks |
 | `SUBSYNCLAB_DATA_DIR` | `/data` | Job history, uploaded subtitles, scratch space |
+| `SUBSYNCLAB_SUBA_DIR` | `/opt/suba` | Where the suba engine is installed (set in the image; only matters for development) |
 | `SUBSYNCLAB_MAX_CONCURRENT_JOBS` | `1` | Parallel syncs (lapse with Whisper is CPU heavy) |
 | `SUBSYNCLAB_JOB_TTL_HOURS` | `72` | Finished jobs and leftovers are cleaned up after this |
 | `SUBSYNCLAB_LOG_LEVEL` | `INFO` | Log verbosity. Logs go to `docker logs` and to `/data/logs/subsynclab.log` (2 MB x 6 files, rotated). Job output is kept there even after jobs are cleared |
@@ -70,7 +71,9 @@ behind a reverse proxy with TLS and turn on the basic auth.
 ## Develop
 
 ```sh
-uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -r backend/requirements-dev.txt
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r backend/requirements-dev.txt
+# suba is a separate install (its `main.py` would clash with upstream's `main` package):
+uv pip install --no-deps --target .suba -r backend/requirements-suba.txt && export SUBSYNCLAB_SUBA_DIR=$PWD/.suba
 # upstream downloads a 376 MB ffmpeg on first use; use the system one instead:
 res=$(.venv/bin/python -c 'import importlib.util as u, pathlib; print(pathlib.Path(u.find_spec("main").origin).parent / "resources")')
 mkdir -p $res/ffmpeg-bin && ln -s $(command -v ffmpeg) $res/ffmpeg-bin/ffmpeg && ln -s $(command -v ffprobe) $res/ffmpeg-bin/ffprobe

@@ -73,6 +73,7 @@ export const TOOLS = [
   { id: 'ffsubsync', label: 'ffsubsync', hint: 'Upstream default. Reliable for most films.' },
   { id: 'autosubsync', label: 'autosubsync', hint: 'Machine-learning based alignment.' },
   { id: 'lapse', label: 'lapse', hint: 'Slowest. Can use Whisper to ignore music and noise.' },
+  { id: 'suba', label: 'suba', hint: 'Matches when people speak. Handles drift, cut scenes and ad breaks; refuses when unsure.' },
   { id: 'shift', label: 'Manual shift', hint: 'Move every line by a fixed number of milliseconds.' },
 ] as const
 

@@ -17,7 +17,11 @@ import io
 import json
 import logging
 import os
+import re
+import subprocess
 import sys
+import time
+from pathlib import Path
 
 _events = sys.stdout
 sys.stdout = io.StringIO()
@@ -74,7 +78,81 @@ def _ensure_srt(subtitle: str, workdir: str) -> str:
     return converted
 
 
+def _utf8_copy(subtitle: str, workdir: str, encoding: str | None) -> str:
+    """suba only reads UTF-8; give it a UTF-8 copy of whatever encoding the file has."""
+    raw = Path(subtitle).read_bytes()
+    text = None
+    if encoding:
+        try:
+            text = raw.decode(encoding)
+        except (LookupError, UnicodeDecodeError):
+            emit(type="log", line=f"could not decode as {encoding}; detecting the encoding instead")
+    if text is None:
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            from charset_normalizer import from_bytes
+
+            best = from_bytes(raw).best()
+            text = str(best) if best else raw.decode("latin-1")
+    # Keep the extension: suba picks its parser (SRT/VTT or ASS) from it.
+    out = os.path.join(workdir, "suba-input" + (os.path.splitext(subtitle)[1].lower() or ".srt"))
+    Path(out).write_text(text, encoding="utf-8")
+    return out
+
+
+# Lines suba prints when it changed more than a plain shift: worth a look in the player.
+_SUBA_REVIEW = re.compile(r"cut found|frame-rate conversion|uneven timing|lines for footage|also run at the wrong speed", re.I)
+
+
+def _run_suba(req: dict) -> dict:
+    """Run suba (https://github.com/xy3/suba) as a CLI in its own process.
+
+    It is a separate install because its top-level `main` module would clash
+    with upstream's `main` package; it only needs numpy and webrtcvad, which
+    upstream already brings along.
+    """
+    script = Path(req.get("suba_dir") or "/opt/suba") / "main.py"
+    if not script.is_file():
+        raise RuntimeError(f"suba is not installed (expected {script})")
+    started = time.monotonic()
+    workdir = os.path.dirname(os.path.abspath(req["output"]))
+    subtitle = _utf8_copy(req["subtitle"], workdir, req.get("encoding"))
+    cmd = [sys.executable, str(script), subtitle, req["video"], "-o", req["output"], "--align", "timing"]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            errors="replace", cwd=workdir, env={**os.environ, "PYTHONUNBUFFERED": "1"})
+    lines: list[str] = []
+    assert proc.stdout
+    for raw in proc.stdout:
+        line = raw.rstrip()
+        lines.append(line)
+        if line.strip() and not set(line.strip()) <= {"="}:
+            emit(type="log", line=line)
+    rc = proc.wait()
+    elapsed_ms = int((time.monotonic() - started) * 1000)
+    ok = rc == 0 and os.path.isfile(req["output"])
+    if not ok:
+        # suba's refusals are the text after its last blank line.
+        paragraph: list[str] = []
+        for line in reversed(lines):
+            if not line.strip():
+                if paragraph:
+                    break
+                continue
+            paragraph.append(line.strip())
+        message = " ".join(reversed(paragraph))[:400] or f"suba exited with code {rc}"
+        return {"type": "result", "ok": False, "message": message, "needs_review": False,
+                "elapsed_ms": elapsed_ms, "output": None, "tool": "suba"}
+    text = "\n".join(lines)
+    offset = re.search(r"SYNC OFFSET:\s*([+-][\d.]+) s", text)
+    message = f"shifted by {offset.group(1)} s" if offset else "synced"
+    return {"type": "result", "ok": True, "message": message, "needs_review": bool(_SUBA_REVIEW.search(text)),
+            "elapsed_ms": elapsed_ms, "output": req["output"], "tool": "suba"}
+
+
 def run(req: dict) -> dict:
+    if req.get("op") != "shift" and req.get("tool") == "suba":
+        return _run_suba(req)
     from main import cli  # also puts upstream's main/ dir on sys.path
 
     logging.basicConfig(level=logging.INFO, format="%(message)s", handlers=[_EmitHandler()], force=True)

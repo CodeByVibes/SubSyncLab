@@ -19,7 +19,7 @@ updates:
     schedule: { interval: weekly }
     labels: [dependencies]
     ignore:
-      # Upstream `assy` requires Python < 3.14 (no onnxruntime wheels beyond that).
+      # Upstream `assy` requires Python < 3.14; suba needs >= 3.12, so the image stays on 3.12 (no onnxruntime wheels beyond that).
       - dependency-name: python
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: github-actions

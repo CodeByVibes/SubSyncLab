@@ -31,7 +31,8 @@ exactly as upstream ships them. Public repo: https://github.com/CodeByVibes/SubS
 
 ```sh
 # Setup (see README "Develop" for the system-ffmpeg symlink upstream needs)
-uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -r backend/requirements-dev.txt
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r backend/requirements-dev.txt
+uv pip install --no-deps --target .suba -r backend/requirements-suba.txt && export SUBSYNCLAB_SUBA_DIR=$PWD/.suba
 .venv/bin/python scripts/prune_pyqt6.py          # test against the trimmed PyQt6, like CI
 
 cd backend && ../.venv/bin/python -m pytest      # real-engine tests skip without espeak-ng
@@ -48,6 +49,9 @@ Local real-engine tests skip without `espeak-ng`; the container run and CI cover
   including via symlinks.** Do not weaken the path checks.
 - **Never overwrite a user's subtitle.** The replaced file becomes `.bak` (`.bak2`,
   ... if taken), with one-click restore.
+- **suba is installed on its own (`pip install --no-deps --target /opt/suba`), never into the main venv:
+  its top-level `main.py` clashes with upstream's `main` package. It runs as a separate CLI
+  process from `sync_worker.py` (`_run_suba`), timing-only, without PyAV and Whisper.
 - **PyQt6 trimming happens in the Dockerfile `pyenv` stage.** Pruning in the runtime
   stage does not shrink the layers. `prune_pyqt6.py` exits non-zero if the trimmed
   package stops importing; treat that as a signal, not something to bypass.

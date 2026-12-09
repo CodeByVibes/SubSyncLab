@@ -27,7 +27,7 @@ class JobStatus(str, Enum):
 TERMINAL_STATUSES = {JobStatus.SUCCEEDED, JobStatus.FAILED, JobStatus.CANCELLED}
 
 # Engines exposed by upstream's `assy-cli --tool`.
-SYNC_TOOLS = ("ffsubsync", "alass", "lapse", "autosubsync")
+SYNC_TOOLS = ("ffsubsync", "alass", "lapse", "autosubsync", "suba")
 # "shift" applies a fixed millisecond offset (upstream `assy-cli shift`).
 JOB_TOOLS = SYNC_TOOLS + ("shift",)
 

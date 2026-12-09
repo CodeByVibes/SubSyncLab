@@ -8,6 +8,7 @@ version bumps. Skipped when espeak-ng or ffmpeg is missing.
 
 import array
 import asyncio
+import os
 import re
 import shutil
 import subprocess
@@ -37,7 +38,10 @@ SENTENCES = [
     "Could you tell me where the station is?",
     "They finally reached the top of the hill.",
 ]
-SPACING = 6.0  # seconds between line starts
+# Irregular gaps between line starts: evenly spaced lines look alike at every
+# multiple of the spacing, which speech-rhythm aligners (suba) rightly call ambiguous.
+GAPS = [6.0, 4.5, 7.5, 5.0, 8.0, 4.0, 6.5, 5.5, 7.0, 4.5, 8.5, 5.0]
+STARTS = [3.0 + sum(GAPS[:i]) for i in range(len(SENTENCES))]
 FIRST = 3.0
 SHIFT_MS = 7000
 RATE = 22050
@@ -58,7 +62,7 @@ def _parse_starts(text: str) -> list[float]:
 @pytest.fixture(scope="module")
 def film(tmp_path_factory):
     d = tmp_path_factory.mktemp("film")
-    total = FIRST + SPACING * len(SENTENCES) + 3
+    total = STARTS[-1] + 8
     samples = array.array("h", bytes(2 * int(total * RATE)))
     cues, truth = [], []
     for i, text in enumerate(SENTENCES):
@@ -67,7 +71,7 @@ def film(tmp_path_factory):
         with wave.open(str(wav)) as w:
             assert w.getframerate() == RATE and w.getnchannels() == 1
             data = array.array("h", w.readframes(w.getnframes()))
-        start = FIRST + i * SPACING
+        start = STARTS[i]
         offset = int(start * RATE)
         samples[offset:offset + len(data)] = data
         end = start + len(data) / RATE
@@ -90,7 +94,14 @@ def film(tmp_path_factory):
     return d, truth
 
 
-@pytest.mark.parametrize("tool", ["alass", "ffsubsync"])
+SUBA_DIR = os.environ.get("SUBSYNCLAB_SUBA_DIR", "/opt/suba")
+
+
+@pytest.mark.parametrize("tool", [
+    "alass", "ffsubsync",
+    pytest.param("suba", marks=pytest.mark.skipif(
+        not Path(SUBA_DIR, "main.py").is_file(), reason="suba is not installed (SUBSYNCLAB_SUBA_DIR)")),
+])
 def test_engine_recovers_known_offset(film, tool):
     d, truth = film
     out_dir = d / f"out_{tool}"
@@ -98,7 +109,7 @@ def test_engine_recovers_known_offset(film, tool):
     request = {
         "op": "sync", "tool": tool, "video": str(d / "film.mp4"), "subtitle": str(d / "shifted.srt"),
         "output": str(out_dir / "synced.srt"), "encoding": None, "embedded_subtitles": False,
-        "shift_ms": None, "config": {},
+        "shift_ms": None, "config": {}, "suba_dir": SUBA_DIR,
     }
     events: list[dict] = []
     result = asyncio.run(run_engine(request, events.append, EngineProcess()))
