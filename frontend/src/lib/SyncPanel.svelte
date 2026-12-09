@@ -80,7 +80,7 @@
     error = ''
     try {
       const options: JobCreate['options'] = { config: {} }
-      if (encoding) options.encoding = encoding
+      if (encoding && tool !== 'suba') options.encoding = encoding // suba always writes UTF-8
       if (embedded !== 'auto') options.embedded_subtitles = embedded === 'on'
       if (tool === 'shift') options.shift_ms = Number(shiftMs) || 0
       if (tool === 'lapse' && whisper) options.config = { lapse_use_whisper: true }
@@ -178,7 +178,7 @@
             <input id="shift" type="number" step="100" class="field mt-1 tabular-nums" bind:value={shiftMs} />
             <p class="mt-1 text-xs text-neutral-500">Negative = earlier, positive = later.</p>
           </div>
-        {:else}
+        {:else if tool !== 'suba'}
           <div>
             <label class="label" for="enc">Output encoding</label>
             <select id="enc" class="field mt-1" bind:value={encoding}>

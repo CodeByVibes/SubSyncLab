@@ -78,28 +78,26 @@ def _ensure_srt(subtitle: str, workdir: str) -> str:
     return converted
 
 
-def _utf8_copy(subtitle: str, workdir: str, encoding: str | None) -> str:
-    """suba only reads UTF-8; give it a UTF-8 copy of whatever encoding the file has."""
-    raw = Path(subtitle).read_bytes()
-    text = None
-    if encoding:
-        try:
-            text = raw.decode(encoding)
-        except (LookupError, UnicodeDecodeError):
-            emit(type="log", line=f"could not decode as {encoding}; detecting the encoding instead")
-    if text is None:
-        try:
-            text = raw.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            from charset_normalizer import from_bytes
+def _utf8_copy(subtitle: str, workdir: str) -> str:
+    """suba only reads UTF-8; give it a UTF-8 copy of whatever encoding the file has.
 
-            best = from_bytes(raw).best()
-            text = str(best) if best else raw.decode("latin-1")
+    The request's `encoding` is the *output* encoding the user picked for the
+    upstream engines, so it says nothing about the input and is not used here.
+    """
+    from utils import detect_encoding  # upstream's, so suba reads files like the other engines
+
+    encoding = detect_encoding(subtitle)
+    text = Path(subtitle).read_bytes().decode(encoding, errors="replace")
+    if encoding.replace("-", "").lower() not in ("utf8", "utf8sig"):
+        emit(type="log", line=f"subtitle is {encoding}; converting to UTF-8 for suba")
     # Keep the extension: suba picks its parser (SRT/VTT or ASS) from it.
-    out = os.path.join(workdir, "suba-input" + (os.path.splitext(subtitle)[1].lower() or ".srt"))
-    Path(out).write_text(text, encoding="utf-8")
+    out = os.path.join(workdir, "suba-input" + os.path.splitext(subtitle)[1].lower())
+    Path(out).write_text(text.removeprefix("\ufeff"), encoding="utf-8")
     return out
 
+
+# Formats suba reads itself; anything else is converted to SRT by upstream first.
+_SUBA_FORMATS = (".srt", ".vtt", ".ass", ".ssa")
 
 # Lines suba prints when it changed more than a plain shift: worth a look in the player.
 _SUBA_REVIEW = re.compile(r"cut found|frame-rate conversion|uneven timing|lines for footage|also run at the wrong speed", re.I)
@@ -130,7 +128,12 @@ def _run_suba(req: dict) -> dict:
         raise RuntimeError(f"suba is not installed (expected {script})")
     started = time.monotonic()
     workdir = os.path.dirname(os.path.abspath(req["output"]))
-    subtitle = _utf8_copy(req["subtitle"], workdir, req.get("encoding"))
+    from main import cli  # noqa: F401  puts upstream's helper modules on sys.path
+
+    subtitle = req["subtitle"]
+    if os.path.splitext(subtitle)[1].lower() not in _SUBA_FORMATS:
+        subtitle = _ensure_srt(subtitle, workdir)
+    subtitle = _utf8_copy(subtitle, workdir)
     cmd = [sys.executable, str(script), subtitle, req["video"], "-o", req["output"], "--align", "timing"]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                             errors="replace", cwd=workdir, env={**os.environ, "PYTHONUNBUFFERED": "1"})

@@ -25,12 +25,12 @@ sys.exit(1)
 
 
 def _run(tmp_path: Path, stub: str | None, subtitle: bytes = b"1\n00:00:01,000 --> 00:00:02,000\nh\xe4j\n\n",
-         encoding: str | None = None):
+         encoding: str | None = None, name: str = "in.srt"):
     suba = tmp_path / "suba"
     suba.mkdir()
     if stub is not None:
         (suba / "main.py").write_text(stub)
-    sub = tmp_path / "in.srt"
+    sub = tmp_path / name
     sub.write_bytes(subtitle)
     out = tmp_path / "out" / "synced.srt"
     out.parent.mkdir()
@@ -42,11 +42,11 @@ def _run(tmp_path: Path, stub: str | None, subtitle: bytes = b"1\n00:00:01,000 -
 
 
 def test_success_reports_offset_and_flags_cuts_for_review(tmp_path):
-    result, events, out = _run(tmp_path, STUB_OK, encoding="latin-1")
+    result, events, out = _run(tmp_path, STUB_OK)
     assert result["ok"], result["message"]
     assert result["message"] == "shifted by +1.250 s"
     assert result["needs_review"] is True  # a cut was found: look at it in the player
-    assert "häj" in out.read_text(encoding="utf-8")  # non-UTF-8 input reached suba as UTF-8
+    assert "häj" in out.read_text(encoding="utf-8")  # Latin-1 input was detected and reached suba as UTF-8
     logs = [e["line"] for e in events if e["type"] == "log"]
     assert any("SYNC OFFSET" in line for line in logs)
     assert not any(set(line) <= {"="} for line in logs)
@@ -76,3 +76,24 @@ def test_missing_install_is_explained(tmp_path):
     result, _, _ = _run(tmp_path, None)
     assert not result["ok"]
     assert "suba is not installed" in result["message"]
+
+
+UTF8_SWEDISH = "1\n00:00:01,000 --> 00:00:02,000\nhäj på dig, så länge\n\n".encode()
+
+
+def test_output_encoding_choice_does_not_change_how_input_is_read(tmp_path):
+    # "Latin-1" in the UI is the output encoding for upstream's engines; reading
+    # this UTF-8 file as Latin-1 would garble it (häj -> hÃ¤j).
+    result, events, out = _run(tmp_path, STUB_OK, subtitle=b"\xef\xbb\xbf" + UTF8_SWEDISH, encoding="latin_1")
+    assert result["ok"], result["message"]
+    text = out.read_text(encoding="utf-8")
+    assert "häj på dig, så länge" in text and not text.startswith("\ufeff")
+    assert not any("could not decode" in e.get("line", "") for e in events)
+
+
+def test_formats_suba_cannot_read_are_converted_to_srt_first(tmp_path):
+    sbv = b"0:00:01.000,0:00:02.500\nHello there\n\n0:00:04.000,0:00:05.000\nGoodbye\n"
+    result, _, out = _run(tmp_path, STUB_OK, subtitle=sbv, name="in.sbv")
+    assert result["ok"], result["message"]
+    text = out.read_text(encoding="utf-8")
+    assert "00:00:01,000 --> 00:00:02,500" in text and "Goodbye" in text
