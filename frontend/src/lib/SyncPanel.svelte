@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from './Icon.svelte'
   import { api, formatSize, TOOLS, type Entry, type Job, type JobCreate, type SubtitleInfo, type Track } from './api'
 
   let {
@@ -96,99 +97,91 @@
     }
   }
 
-  const label = 'block text-xs font-medium uppercase tracking-wide text-slate-500'
-  const field =
-    'w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-accent dark:border-slate-700 dark:bg-slate-900'
+  const segment = (on: boolean) =>
+    `rounded px-3 py-1 text-sm disabled:opacity-40 ${on ? 'bg-white font-medium shadow-sm dark:bg-neutral-700' : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'}`
 </script>
 
-<section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+<section class="panel">
   {#if !video}
-    <p class="py-10 text-center text-sm text-slate-400">Pick a video from your library to sync its subtitles.</p>
+    <div class="flex flex-col items-center gap-2 px-6 py-14 text-center">
+      <Icon name="film" class="size-6 text-neutral-300 dark:text-neutral-600" />
+      <p class="text-sm text-neutral-500">Pick a video from your library to sync its subtitles.</p>
+    </div>
   {:else}
-    <div class="flex items-start gap-3">
+    <div class="flex items-start gap-3 border-b border-neutral-200 px-5 py-4 dark:border-neutral-800">
       <div class="min-w-0 flex-1">
-        <h2 class="truncate text-lg font-semibold" title={video.name}>{video.name}</h2>
-        <p class="text-xs text-slate-400">{formatSize(video.size)}</p>
+        <h2 class="truncate text-base font-semibold" title={video.name}>{video.name}</h2>
+        <p class="text-xs text-neutral-500 tabular-nums">{formatSize(video.size)}</p>
       </div>
-      <button
-        class="shrink-0 rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
-        onclick={preview}
-      >
-        ▶ Preview
-      </button>
+      <button class="btn py-1.5" onclick={preview}><Icon name="play" class="size-3" /> Preview</button>
     </div>
 
-    <div class="mt-5 space-y-5">
+    <div class="space-y-5 p-5">
       <div>
-        <span class={label}>Subtitle to fix</span>
-        <div class="mt-2 inline-flex rounded-lg border border-slate-300 p-0.5 text-sm dark:border-slate-700">
-          <button
-            class="rounded-md px-3 py-1 {source === 'library' ? 'bg-accent text-white' : ''} disabled:opacity-40"
-            disabled={!video.subtitles.length}
-            onclick={() => (source = 'library')}
-          >
-            Next to the video
-          </button>
-          <button class="rounded-md px-3 py-1 {source === 'upload' ? 'bg-accent text-white' : ''}" onclick={() => (source = 'upload')}>
-            Upload a file
-          </button>
+        <div class="flex items-center justify-between gap-3">
+          <span class="label">Subtitle to fix</span>
+          <div class="inline-flex rounded-md bg-neutral-100 p-0.5 dark:bg-neutral-800">
+            <button class={segment(source === 'library')} disabled={!video.subtitles.length} onclick={() => (source = 'library')}>Next to the video</button>
+            <button class={segment(source === 'upload')} onclick={() => (source = 'upload')}>Upload a file</button>
+          </div>
         </div>
 
         {#if source === 'library'}
-          <ul class="mt-3 space-y-1.5">
+          <ul class="mt-2 divide-y divide-neutral-200 rounded-md border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
             {#each video.subtitles as sub (sub.path)}
               <li>
-                <label class="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-800 {chosen?.path === sub.path ? 'border-accent bg-indigo-50/60 dark:bg-indigo-950/30' : ''}">
+                <label class="flex items-center gap-3 px-3 py-2 text-sm {chosen?.path === sub.path ? 'bg-neutral-50 dark:bg-neutral-800/60' : 'hover:bg-neutral-50 dark:hover:bg-neutral-800/40'}">
                   <input type="radio" name="sub" checked={chosen?.path === sub.path} onchange={() => (chosen = sub)} />
                   <span class="min-w-0 flex-1 truncate">{sub.name}</span>
-                  {#if sub.lang}<span class="rounded bg-slate-100 px-1.5 text-xs dark:bg-slate-800">{sub.lang}</span>{/if}
-                  {#each sub.flags as flag}<span class="rounded bg-amber-100 px-1.5 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300">{flag}</span>{/each}
+                  {#if sub.lang}<span class="tag">{sub.lang}</span>{/if}
+                  {#each sub.flags as flag}<span class="tag border-amber-300 text-amber-800 dark:border-amber-800 dark:text-amber-300">{flag}</span>{/each}
                 </label>
               </li>
             {/each}
           </ul>
         {:else}
           <label
-            class="mt-3 flex cursor-pointer flex-col items-center rounded-lg border-2 border-dashed px-4 py-6 text-sm text-slate-500 {dragging ? 'border-accent bg-indigo-50/60 dark:bg-indigo-950/30' : 'border-slate-300 dark:border-slate-700'}"
+            class="mt-2 flex cursor-pointer flex-col items-center gap-2 rounded-md border border-dashed px-4 py-6 text-sm text-neutral-500 {dragging ? 'border-accent bg-amber-50/60 dark:bg-amber-950/20' : 'border-neutral-300 hover:border-neutral-400 dark:border-neutral-700'}"
             ondragover={(e) => { e.preventDefault(); dragging = true }}
             ondragleave={() => (dragging = false)}
             ondrop={(e) => { e.preventDefault(); dragging = false; pick(e.dataTransfer?.files[0]) }}
           >
             <input class="hidden" type="file" accept=".srt,.ass,.ssa,.vtt,.sub,.sbv,.smi" onchange={(e) => pick(e.currentTarget.files?.[0])} />
-            {#if file}<strong class="text-slate-800 dark:text-slate-200">{file.name}</strong>{:else}Drop a subtitle here, or click to choose{/if}
+            <Icon name="upload" class="size-5 text-neutral-400" />
+            {#if file}<strong class="font-medium text-neutral-900 dark:text-neutral-100">{file.name}</strong>{:else}Drop a subtitle here, or click to choose{/if}
           </label>
         {/if}
 
         {#if needsLang && hasSubtitle}
           <div class="mt-3 flex items-end gap-3">
             <div class="w-40">
-              <label class={label} for="lang">Language code</label>
-              <input id="lang" class="{field} mt-1" placeholder="en, swe, pt-BR" bind:value={lang} disabled={untagged} />
+              <label class="label" for="lang">Language code</label>
+              <input id="lang" class="field mt-1" placeholder="en, swe, pt-BR" bind:value={lang} disabled={untagged} />
             </div>
             <label class="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" bind:checked={untagged} /> No language tag</label>
           </div>
-          <p class="mt-1 text-xs text-slate-400">Used in the result's filename, e.g. <span class="font-mono">{video.name.replace(/\.[^.]+$/, '')}.{untagged ? '' : lang || 'xx'}.srt</span></p>
+          <p class="mt-1 text-xs text-neutral-500">Used in the result's filename, e.g. <span class="font-mono">{video.name.replace(/\.[^.]+$/, '')}.{untagged ? '' : lang || 'xx'}.srt</span></p>
         {/if}
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label class={label} for="tool">Method</label>
-          <select id="tool" class="{field} mt-1" bind:value={tool}>
+          <label class="label" for="tool">Method</label>
+          <select id="tool" class="field mt-1" bind:value={tool}>
             {#each TOOLS as t}<option value={t.id}>{t.label}</option>{/each}
           </select>
-          <p class="mt-1 text-xs text-slate-400">{toolInfo?.hint}</p>
+          <p class="mt-1 text-xs text-neutral-500">{toolInfo?.hint}</p>
         </div>
         {#if tool === 'shift'}
           <div>
-            <label class={label} for="shift">Shift (ms)</label>
-            <input id="shift" type="number" step="100" class="{field} mt-1" bind:value={shiftMs} />
-            <p class="mt-1 text-xs text-slate-400">Negative = earlier, positive = later.</p>
+            <label class="label" for="shift">Shift (ms)</label>
+            <input id="shift" type="number" step="100" class="field mt-1 tabular-nums" bind:value={shiftMs} />
+            <p class="mt-1 text-xs text-neutral-500">Negative = earlier, positive = later.</p>
           </div>
         {:else}
           <div>
-            <label class={label} for="enc">Output encoding</label>
-            <select id="enc" class="{field} mt-1" bind:value={encoding}>
+            <label class="label" for="enc">Output encoding</label>
+            <select id="enc" class="field mt-1" bind:value={encoding}>
               <option value="">Upstream default (UTF-8 with BOM)</option>
               <option value="same_as_input">Same as input</option>
               <option value="utf_8">UTF-8</option>
@@ -201,11 +194,11 @@
 
       {#if tool !== 'shift' && tool !== 'suba'}
         <details class="text-sm">
-          <summary class="cursor-pointer text-slate-500">More options</summary>
+          <summary class="cursor-pointer text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100">More options</summary>
           <div class="mt-3 space-y-3">
             <div>
-              <label class={label} for="emb">Embedded subtitles as reference</label>
-              <select id="emb" class="{field} mt-1 sm:w-64" bind:value={embedded}>
+              <label class="label" for="emb">Embedded subtitles as reference</label>
+              <select id="emb" class="field mt-1 sm:w-64" bind:value={embedded}>
                 <option value="auto">Automatic</option>
                 <option value="on">Use if available</option>
                 <option value="off">Never</option>
@@ -214,22 +207,23 @@
             {#if tool === 'lapse'}
               <label class="flex items-start gap-2">
                 <input class="mt-1" type="checkbox" bind:checked={whisper} />
-                <span>Use Whisper to ignore music and noise <span class="text-slate-400">(slower, several minutes per film)</span></span>
+                <span>Use Whisper to ignore music and noise <span class="text-neutral-500">(slower, several minutes per film)</span></span>
               </label>
             {/if}
           </div>
         </details>
       {/if}
 
-      <p class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-800/50">
-        The result is saved next to the video. The subtitle it replaces is kept as <span class="font-mono">.bak</span>, and you can restore it from the job list.
-      </p>
-
       {#if error}<p class="text-sm text-red-600 dark:text-red-400">{error}</p>{/if}
 
-      <button class="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white disabled:opacity-40" disabled={!canSubmit} onclick={submit}>
-        {busy ? 'Queuing…' : tool === 'shift' ? 'Shift subtitle' : 'Sync subtitle'}
-      </button>
+      <div class="flex flex-col gap-3 border-t border-neutral-200 pt-4 sm:flex-row sm:items-center dark:border-neutral-800">
+        <p class="flex-1 text-xs text-neutral-500">
+          Saved next to the video. The subtitle it replaces is kept as <span class="font-mono">.bak</span> and can be restored from the job list.
+        </p>
+        <button class="btn-primary sm:w-40" disabled={!canSubmit} onclick={submit}>
+          {busy ? 'Queuing…' : tool === 'shift' ? 'Shift subtitle' : 'Sync subtitle'}
+        </button>
+      </div>
     </div>
   {/if}
 </section>

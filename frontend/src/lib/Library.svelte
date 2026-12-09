@@ -1,5 +1,6 @@
 <script lang="ts">
   import { api, basename, formatSize, type Entry, type Listing } from './api'
+  import Icon from './Icon.svelte'
 
   let { selected, onselect }: { selected: Entry | null; onselect: (entry: Entry) => void } = $props()
 
@@ -47,25 +48,23 @@
   const entries = $derived(results ?? listing?.entries ?? [])
 </script>
 
-<section class="flex min-h-0 flex-col rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-  <div class="border-b border-slate-200 p-3 dark:border-slate-800">
-    <input
-      class="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-accent dark:border-slate-700"
-      placeholder="Search your library…"
-      bind:value={query}
-      oninput={onQuery}
-    />
+<section class="panel flex min-h-0 flex-1 flex-col overflow-hidden">
+  <div class="border-b border-neutral-200 p-3 dark:border-neutral-800">
+    <div class="relative">
+      <Icon name="search" class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-neutral-400" />
+      <input class="field pl-8" placeholder="Search your library" bind:value={query} oninput={onQuery} />
+    </div>
     {#if listing && !results}
-      <div class="mt-2 flex items-center gap-2 text-xs text-slate-500">
+      <div class="mt-2 flex h-6 items-center gap-2 text-xs text-neutral-500">
         {#if listing.parent}
-          <button class="rounded px-1.5 py-0.5 hover:bg-slate-100 dark:hover:bg-slate-800" onclick={() => browse(listing!.parent!)}>
-            ↑ up
+          <button class="btn px-1.5 py-0.5" onclick={() => browse(listing!.parent!)} title="Up one folder" aria-label="Up one folder">
+            <Icon name="up" class="size-3.5" />
           </button>
         {/if}
         <span class="truncate font-mono" title={listing.path}>{listing.path}</span>
       </div>
     {:else if results}
-      <p class="mt-2 text-xs text-slate-500">{results.length} result{results.length === 1 ? '' : 's'}</p>
+      <p class="mt-2 flex h-6 items-center text-xs text-neutral-500">{results.length} result{results.length === 1 ? '' : 's'}</p>
     {/if}
   </div>
 
@@ -73,29 +72,26 @@
     <p class="p-3 text-sm text-red-600 dark:text-red-400">{error}</p>
   {/if}
 
-  <ul class="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800/70">
+  <ul class="min-h-0 flex-1 overflow-y-auto py-1">
     {#each entries as entry (entry.path)}
+      {@const isSelected = selected?.path === entry.path}
       <li>
         <button
-          class="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-800/60 {selected?.path === entry.path
-            ? 'bg-indigo-50 dark:bg-indigo-950/40'
+          class="relative flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800/70 {isSelected
+            ? 'bg-neutral-100 font-medium before:absolute before:inset-y-1 before:left-0 before:w-[3px] before:rounded-r before:bg-accent dark:bg-neutral-800'
             : ''}"
           onclick={() => (entry.kind === 'dir' ? browse(entry.path) : onselect(entry))}
         >
-          <span class="w-5 shrink-0 text-center">{entry.kind === 'dir' ? '📁' : '🎬'}</span>
+          <Icon name={entry.kind === 'dir' ? 'folder' : 'film'} class="text-neutral-400" />
           <span class="min-w-0 flex-1">
             <span class="block truncate">{entry.name}</span>
             {#if results}
-              <span class="block truncate font-mono text-xs text-slate-400">{basename(entry.path.slice(0, entry.path.lastIndexOf('/')))}</span>
+              <span class="block truncate font-mono text-xs font-normal text-neutral-500">{basename(entry.path.slice(0, entry.path.lastIndexOf('/')))}</span>
             {/if}
           </span>
           {#if entry.kind === 'video'}
-            <span class="shrink-0 text-xs text-slate-400">{formatSize(entry.size)}</span>
-            <span
-              class="shrink-0 rounded-full px-2 py-0.5 text-xs {entry.subtitles.length
-                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                : 'bg-slate-100 text-slate-500 dark:bg-slate-800'}"
-            >
+            <span class="shrink-0 text-xs font-normal text-neutral-500 tabular-nums">{formatSize(entry.size)}</span>
+            <span class="w-14 shrink-0 text-right text-xs font-normal tabular-nums {entry.subtitles.length ? 'text-neutral-700 dark:text-neutral-300' : 'text-neutral-400 dark:text-neutral-600'}">
               {entry.subtitles.length ? `${entry.subtitles.length} sub${entry.subtitles.length === 1 ? '' : 's'}` : 'no subs'}
             </span>
           {/if}
@@ -103,7 +99,7 @@
       </li>
     {:else}
       {#if !loading && !error}
-        <li class="p-6 text-center text-sm text-slate-400">{results ? 'No videos match.' : 'This folder has no videos or folders.'}</li>
+        <li class="p-6 text-center text-sm text-neutral-500">{results ? 'No videos match.' : 'This folder has no videos or folders.'}</li>
       {/if}
     {/each}
   </ul>

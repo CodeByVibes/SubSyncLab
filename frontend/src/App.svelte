@@ -1,5 +1,6 @@
 <script lang="ts">
   import { api, isActive, isRestored, type Entry, type Job, type Track } from './lib/api'
+  import Icon from './lib/Icon.svelte'
   import JobCard from './lib/JobCard.svelte'
   import Player from './lib/Player.svelte'
   import Library from './lib/Library.svelte'
@@ -54,40 +55,44 @@
   const active = $derived(jobs.filter(isActive).length)
 </script>
 
-<div class="mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-6 sm:px-6">
-  <header class="mb-6 flex items-baseline gap-3">
-    <h1 class="text-xl font-semibold tracking-tight">SubSync<span class="text-accent">Lab</span></h1>
-    <span class="text-sm text-slate-400">Subtitle sync for your library</span>
-    {#if offline}<span class="ml-auto rounded-full bg-red-100 px-3 py-0.5 text-xs text-red-700 dark:bg-red-950 dark:text-red-300">Can't reach the server</span>{/if}
-  </header>
+<header class="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+  <div class="mx-auto flex h-12 max-w-7xl items-center gap-3 px-4 sm:px-6">
+    <span class="flex size-6 items-center justify-center rounded bg-neutral-900 text-accent dark:bg-neutral-800"><Icon name="lines" /></span>
+    <h1 class="text-[15px] font-semibold tracking-tight">SubSyncLab</h1>
+    <span class="hidden text-sm text-neutral-500 sm:inline">Subtitle sync for your library</span>
+    {#if offline}
+      <span class="ml-auto flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400"><span class="size-1.5 rounded-full bg-red-500"></span>Can't reach the server</span>
+    {/if}
+  </div>
+</header>
 
-  <main class="grid flex-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-    <div class="flex max-h-[55vh] min-h-0 flex-col lg:sticky lg:top-6 lg:h-[calc(100vh-7rem)] lg:max-h-none">
+<div class="mx-auto flex max-w-7xl flex-col px-4 py-5 sm:px-6">
+  <main class="grid flex-1 gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div class="flex max-h-[55vh] min-h-0 flex-col lg:sticky lg:top-5 lg:h-[calc(100vh-5.5rem)] lg:max-h-none">
       <Library {selected} onselect={(entry) => (selected = entry)} />
     </div>
 
-    <div class="space-y-6">
+    <div class="space-y-5">
       <SyncPanel video={selected} onsubmitted={upsert} onpreview={openPlayer} />
 
       <section>
-        <h2 class="mb-3 flex items-center gap-2 text-sm font-medium text-slate-500">
-          Jobs
-          {#if active}<span class="rounded-full bg-indigo-100 px-2 text-xs text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{active} active</span>{/if}
-          <span class="ml-auto flex items-center gap-2">
-            <a class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" href={api.logUrl} download>Download log</a>
-            <button
-              class="rounded-md border border-slate-300 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-              disabled={!finished.length}
-              onclick={clearFinished}>Clear finished</button>
+        <div class="mb-2 flex items-center gap-3">
+          <h2 class="text-sm font-semibold">Jobs</h2>
+          {#if active}<span class="text-xs text-neutral-500 tabular-nums">{active} active</span>{/if}
+          <span class="ml-auto flex items-center gap-3">
+            <a class="text-xs text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline dark:hover:text-neutral-200" href={api.logUrl} download>Download log</a>
+            <button class="btn" disabled={!finished.length} onclick={clearFinished}>Clear finished</button>
           </span>
-        </h2>
-        <div class="space-y-3">
-          {#each jobs as job (job.id)}
-            <JobCard {job} onchange={upsert} onpreview={openPlayer} />
-          {:else}
-            <p class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-400 dark:border-slate-700">Nothing synced yet.</p>
-          {/each}
         </div>
+        {#if jobs.length}
+          <div class="panel divide-y divide-neutral-200 dark:divide-neutral-800">
+            {#each jobs as job (job.id)}
+              <JobCard {job} onchange={upsert} onpreview={openPlayer} />
+            {/each}
+          </div>
+        {:else}
+          <p class="rounded-lg border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500 dark:border-neutral-700">Nothing synced yet.</p>
+        {/if}
       </section>
     </div>
   </main>

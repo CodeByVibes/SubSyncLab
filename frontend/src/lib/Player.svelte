@@ -163,7 +163,7 @@
     else if (e.key === 'f') el?.parentElement?.requestFullscreen?.()
   }
 
-  const btn = 'rounded-md border border-slate-600 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40'
+  const btn = 'rounded-md border border-neutral-600 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800 disabled:opacity-40'
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -178,8 +178,8 @@
   onmousedown={(e) => (e.target as HTMLElement).closest('button') && e.preventDefault()}
   {@attach (node) => node.focus()}
 >
-  <div class="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-xl bg-slate-950 text-slate-200 shadow-2xl">
-    <div class="flex items-center gap-3 border-b border-slate-800 px-4 py-2.5">
+  <div class="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 text-neutral-200 shadow-2xl">
+    <div class="flex items-center gap-3 border-b border-neutral-800 px-4 py-2.5">
       <p class="min-w-0 flex-1 truncate text-sm font-medium" title={video}>{basename(video)}</p>
       <button class={btn} onclick={onclose} aria-label="Close preview">Close</button>
     </div>
@@ -221,7 +221,7 @@
         <span class="w-24 shrink-0 font-mono text-xs tabular-nums">{formatClock(current)} / {formatClock(duration)}</span>
         <input
           type="range" min="0" max={duration || 1} step="1" value={current}
-          class="h-1.5 flex-1 cursor-pointer accent-indigo-500"
+          class="h-1.5 flex-1 cursor-pointer accent-accent"
           aria-label="Seek"
           onchange={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
         />
@@ -230,27 +230,27 @@
       <div class="flex flex-wrap items-center gap-2">
         <button class={btn} onclick={() => jumpCue(-1)} disabled={!cues.length} title="Previous line (↑)">‹ Line</button>
         <button class={btn} onclick={() => jumpCue(1)} disabled={!cues.length} title="Next line (↓)">Line ›</button>
-        <span class="mx-1 text-xs text-slate-500">Jump to</span>
+        <span class="mx-1 text-xs text-neutral-500">Jump to</span>
         {#each [10, 30, 50, 70, 90] as pct}
           <button class={btn} disabled={!duration} onclick={() => seek((duration * pct) / 100)}>{pct}%</button>
         {/each}
 
-        <select class="ml-auto rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-xs" bind:value={trackPath} aria-label="Subtitle">
+        <select class="ml-auto rounded-md border border-neutral-600 bg-neutral-900 px-2 py-1 text-xs" bind:value={trackPath} aria-label="Subtitle">
           {#each tracks as t}<option value={t.path}>{t.label}</option>{/each}
           <option value={null}>No subtitles</option>
         </select>
       </div>
 
       {#if track}
-        <div class="flex flex-wrap items-center gap-2 rounded-lg bg-slate-900 px-3 py-2">
-          <span class="text-xs text-slate-400">Timing</span>
+        <div class="flex flex-wrap items-center gap-2 rounded-lg bg-neutral-900 px-3 py-2">
+          <span class="text-xs text-neutral-400">Timing</span>
           {#each [-1000, -100, 100, 1000] as step}
             <button class={btn} onclick={() => nudge(step)}>{step > 0 ? '+' : '−'}{Math.abs(step) >= 1000 ? `${Math.abs(step) / 1000} s` : `${Math.abs(step)} ms`}</button>
           {/each}
-          <span class="w-20 font-mono text-xs tabular-nums {nudgeMs ? 'text-amber-300' : 'text-slate-500'}">{nudgeMs > 0 ? '+' : ''}{nudgeMs} ms</span>
+          <span class="w-20 font-mono text-xs tabular-nums {nudgeMs ? 'text-amber-300' : 'text-neutral-500'}">{nudgeMs > 0 ? '+' : ''}{nudgeMs} ms</span>
           <button class={btn} disabled={!nudgeMs} onclick={() => (nudgeMs = 0)}>Reset</button>
           {#if track.editable}
-            <button class="ml-auto rounded-md bg-accent px-3 py-1 text-xs font-medium text-white disabled:opacity-40" disabled={!nudgeMs || saving} onclick={saveShift}>
+            <button class="ml-auto rounded-md bg-accent px-3 py-1 text-xs font-medium text-neutral-950 disabled:opacity-40" disabled={!nudgeMs || saving} onclick={saveShift}>
               {saving ? 'Queuing…' : 'Save as shift'}
             </button>
           {/if}
@@ -258,8 +258,8 @@
       {/if}
       {#if cueError}<p class="text-xs text-red-300">{cueError}</p>{/if}
       {#if saved}<p class="text-xs text-emerald-300">{saved}. It appears in the job list.</p>{/if}
-      {#if notice}<p class="text-xs text-slate-400">{notice}</p>{/if}
-      <p class="text-[11px] text-slate-500">Space play/pause · ← → ±5 s · ↑ ↓ previous/next line · F fullscreen · Esc close</p>
+      {#if notice}<p class="text-xs text-neutral-400">{notice}</p>{/if}
+      <p class="text-[11px] text-neutral-500">Space play/pause · ← → ±5 s · ↑ ↓ previous/next line · F fullscreen · Esc close</p>
     </div>
   </div>
 </div>
