@@ -19,6 +19,8 @@ jobs:
       # which gate every upstream `assy` bump.
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
       - run: pip install -r backend/requirements-dev.txt
+      # Test against the same trimmed PyQt6 (QtCore only) that the image ships.
+      - run: python scripts/prune_pyqt6.py
       # assy downloads a static ffmpeg on first use unless ffmpeg-bin exists; use the system one.
       - name: Use system ffmpeg
         run: |

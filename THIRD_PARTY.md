@@ -10,7 +10,7 @@ shipped in the Docker image. Re-check when upstream changes.
 | Component | License | How it is used |
 |---|---|---|
 | [AutoSubSync](https://github.com/denizsafak/AutoSubSync) (`assy`) | GPL-3.0-or-later | Imported as a library by `backend/app/sync_worker.py` |
-| PyQt6 / PyQt6-Qt6 | GPL-3.0-only / LGPL-3.0 | Transitive dependency of `assy`; no GUI is started |
+| PyQt6 / PyQt6-Qt6 | GPL-3.0-only / LGPL-3.0 | Transitive dependency of `assy`; no GUI is started. The image ships it trimmed to QtCore (files deleted, nothing modified) |
 | auditok | GPL-3.0 | Transitive dependency of `assy` |
 | [lapse](https://github.com/Schwponaco-org/lapse) | GPL-3.0 | Engine binary downloaded at image build time |
 | [alass](https://github.com/kaegi/alass) | GPL-3.0 | Engine binary shipped inside `assy` |

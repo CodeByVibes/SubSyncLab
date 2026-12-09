@@ -14,6 +14,9 @@ depending on whether they change behaviour.
 ## [Unreleased]
 
 ### Changed
+- Image is about 235 MB smaller unpacked (about 80 MB smaller to download): PyQt6, which upstream
+  `assy` pulls in for its GUI, is trimmed to QtCore, the only part the sync path
+  uses. CI runs the real-engine tests against the same trimmed install.
 - README documents the published image and similar projects.
 
 ## [0.1.0] - 2026-12-08

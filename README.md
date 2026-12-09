@@ -39,7 +39,8 @@ is git-ignored, so your paths stay local.
 
 Build arguments: `WITH_LAPSE=0` drops the lapse engine (about 32 MB),
 `WITH_WHISPER=0` keeps lapse but not Whisper (about 162 MB). The full image is
-roughly 1.9 GB, most of it ffmpeg and Qt libraries that upstream depends on.
+about 1.1 GB unpacked (a 480 MB download); without lapse and Whisper it is
+about 940 MB (325 MB download).
 
 ## Similar projects
 

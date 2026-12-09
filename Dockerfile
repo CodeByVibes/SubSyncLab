@@ -12,12 +12,16 @@ RUN npm run build
 FROM python:3.11-slim-trixie AS pyenv
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends build-essential \
+    && apt-get install -y --no-install-recommends build-essential libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 COPY backend/requirements.txt /tmp/requirements.txt
 RUN pip install -r /tmp/requirements.txt
+# Upstream pulls in all of PyQt6 for its GUI; the sync path only needs QtCore.
+# Trimmed here (not in the runtime stage) so the files never enter a layer.
+COPY scripts/prune_pyqt6.py /tmp/prune_pyqt6.py
+RUN python /tmp/prune_pyqt6.py && rm /tmp/prune_pyqt6.py
 
 # ---- 3. Runtime -------------------------------------------------------------
 FROM python:3.11-slim-trixie AS runtime
