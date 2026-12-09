@@ -105,6 +105,19 @@ def _utf8_copy(subtitle: str, workdir: str, encoding: str | None) -> str:
 _SUBA_REVIEW = re.compile(r"cut found|frame-rate conversion|uneven timing|lines for footage|also run at the wrong speed", re.I)
 
 
+def _suba_reason(lines: list[str]) -> str:
+    """Why suba refused: from its last `error:` line, else its last paragraph."""
+    start = next((i for i in range(len(lines) - 1, -1, -1) if lines[i].lstrip().startswith("error:")), None)
+    if start is None:
+        start = len(lines)
+        while start and not lines[start - 1].strip():
+            start -= 1
+        while start and lines[start - 1].strip():
+            start -= 1
+    text = " ".join(line.strip() for line in lines[start:] if line.strip())
+    return text.removeprefix("error:").strip()[:400]
+
+
 def _run_suba(req: dict) -> dict:
     """Run suba (https://github.com/xy3/suba) as a CLI in its own process.
 
@@ -132,15 +145,7 @@ def _run_suba(req: dict) -> dict:
     elapsed_ms = int((time.monotonic() - started) * 1000)
     ok = rc == 0 and os.path.isfile(req["output"])
     if not ok:
-        # suba's refusals are the text after its last blank line.
-        paragraph: list[str] = []
-        for line in reversed(lines):
-            if not line.strip():
-                if paragraph:
-                    break
-                continue
-            paragraph.append(line.strip())
-        message = " ".join(reversed(paragraph))[:400] or f"suba exited with code {rc}"
+        message = _suba_reason(lines) or f"suba exited with code {rc}"
         return {"type": "result", "ok": False, "message": message, "needs_review": False,
                 "elapsed_ms": elapsed_ms, "output": None, "tool": "suba"}
     text = "\n".join(lines)

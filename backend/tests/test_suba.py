@@ -58,6 +58,20 @@ def test_refusal_becomes_a_failed_result_with_the_reason(tmp_path):
     assert result["message"].startswith("Ambiguous alignment")
 
 
+STUB_ERROR = '''
+import sys
+print("Parsed 2 subtitle entries")
+print("error: these subtitles run out at 00:00:07.000.\\n       That is usually one disc.", file=sys.stderr)
+sys.exit(1)
+'''
+
+
+def test_error_line_is_the_message_without_earlier_output(tmp_path):
+    result, _, _ = _run(tmp_path, STUB_ERROR)
+    assert not result["ok"]
+    assert result["message"] == "these subtitles run out at 00:00:07.000. That is usually one disc."
+
+
 def test_missing_install_is_explained(tmp_path):
     result, _, _ = _run(tmp_path, None)
     assert not result["ok"]
