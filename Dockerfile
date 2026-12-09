@@ -22,6 +22,8 @@ RUN pip install -r /tmp/requirements.txt
 # Trimmed here (not in the runtime stage) so the files never enter a layer.
 COPY scripts/prune_pyqt6.py /tmp/prune_pyqt6.py
 RUN python /tmp/prune_pyqt6.py && rm /tmp/prune_pyqt6.py
+# Build tooling is not needed at runtime (upstream ships a pkg_resources shim).
+RUN pip uninstall -y pip setuptools
 
 # ---- 3. Runtime -------------------------------------------------------------
 FROM python:3.11-slim-trixie AS runtime

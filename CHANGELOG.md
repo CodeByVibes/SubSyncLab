@@ -13,11 +13,15 @@ depending on whether they change behaviour.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
 ### Changed
-- Image is about 235 MB smaller unpacked (about 80 MB smaller to download): PyQt6, which upstream
-  `assy` pulls in for its GUI, is trimmed to QtCore, the only part the sync path
-  uses. CI runs the real-engine tests against the same trimmed install.
-- README documents the published image and similar projects.
+- Image is about 240 MB smaller unpacked (about 90 MB smaller to download):
+  PyQt6, which upstream `assy` pulls in for its GUI, is trimmed to QtCore, the
+  only part the sync path uses, and `pip` and `setuptools` are removed from the
+  runtime image. CI runs the real-engine tests against the same trimmed install.
+- README documents the published image, similar projects and the release
+  process; added this changelog.
 
 ## [0.1.0] - 2026-12-08
 
@@ -49,5 +53,6 @@ First public release.
 - `docker-compose.example.yml`, CI with real-engine sync tests, and Dependabot
   for the upstream pin and other dependencies.
 
-[Unreleased]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/CodeByVibes/SubSyncLab/releases/tag/v0.1.0
