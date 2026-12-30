@@ -8,6 +8,7 @@ version bumps. Skipped when espeak-ng or ffmpeg is missing.
 
 import array
 import asyncio
+import importlib.util
 import os
 import re
 import shutil
@@ -15,9 +16,28 @@ import subprocess
 import wave
 from pathlib import Path
 
+import platformdirs
 import pytest
 
 from app.engine import EngineProcess, run_engine
+
+
+
+def _lapse_exe() -> Path:
+    """Where upstream looks for lapse: its package if writable, else the user data folder."""
+    resources = Path(importlib.util.find_spec("main").origin).parent / "resources"
+    base = resources if os.access(resources, os.W_OK) else Path(
+        platformdirs.user_data_dir("AutoSubSync", appauthor=False))
+    return base / "lapse" / "lapse"
+
+
+def _pinned_lapse_version() -> str:
+    script = Path(__file__).parents[2] / "scripts" / "prebake_engines.py"
+    return re.search(r'^LAPSE_VERSION = "(.+)"$', script.read_text(encoding="utf-8"), re.M).group(1)
+
+
+# CI sets this, so a missing lapse fails there instead of skipping.
+REQUIRE_LAPSE = os.environ.get("SUBSYNCLAB_REQUIRE_LAPSE") == "1"
 
 pytestmark = pytest.mark.skipif(
     not (shutil.which("espeak-ng") and shutil.which("ffmpeg")),
@@ -99,6 +119,8 @@ SUBA_DIR = os.environ.get("SUBSYNCLAB_SUBA_DIR", "/opt/suba")
 
 @pytest.mark.parametrize("tool", [
     "alass", "ffsubsync",
+    pytest.param("lapse", marks=pytest.mark.skipif(
+        not (REQUIRE_LAPSE or _lapse_exe().is_file()), reason="lapse is not installed (see README Develop)")),
     pytest.param("suba", marks=pytest.mark.skipif(
         not Path(SUBA_DIR, "main.py").is_file(), reason="suba is not installed (SUBSYNCLAB_SUBA_DIR)")),
 ])
@@ -120,6 +142,12 @@ def test_engine_recovers_known_offset(film, tool):
     assert len(starts) == len(truth)
     worst = max(abs(a - b) for a, b in zip(starts, truth))
     assert worst < 0.6, f"{tool}: worst cue is {worst:.2f}s from the truth"
+
+
+@pytest.mark.skipif(not (REQUIRE_LAPSE or _lapse_exe().is_file()), reason="lapse is not installed")
+def test_lapse_is_the_pinned_version():
+    out = subprocess.run([str(_lapse_exe()), "--version"], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == _pinned_lapse_version()
 
 
 def test_manual_shift(film):

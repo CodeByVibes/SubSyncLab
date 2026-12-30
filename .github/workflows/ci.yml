@@ -30,10 +30,16 @@ jobs:
           ln -s "$(command -v ffprobe)" "$res/ffmpeg-bin/ffprobe"
       # suba lives in its own directory (its `main.py` would clash with upstream's package).
       - run: pip install --no-deps --target "$GITHUB_WORKSPACE/.suba" -r backend/requirements-suba.txt
-      - run: python -m pytest -q
+      # The pinned lapse, unpacked where upstream looks for it in a writable install.
+      - name: Install lapse
+        run: |
+          res="$(python -c 'import importlib.util as u, pathlib; print(pathlib.Path(u.find_spec("main").origin).parent / "resources")')"
+          ASSY_ASSETS_DIR="$res" python scripts/prebake_engines.py
+      - run: python -m pytest -q -rs
         working-directory: backend
         env:
           SUBSYNCLAB_SUBA_DIR: ${{ github.workspace }}/.suba
+          SUBSYNCLAB_REQUIRE_LAPSE: "1"
 
   frontend:
     runs-on: ubuntu-latest

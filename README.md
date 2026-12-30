@@ -77,6 +77,8 @@ uv pip install --no-deps --target .suba -r backend/requirements-suba.txt && expo
 # upstream downloads a 376 MB ffmpeg on first use; use the system one instead:
 res=$(.venv/bin/python -c 'import importlib.util as u, pathlib; print(pathlib.Path(u.find_spec("main").origin).parent / "resources")')
 mkdir -p $res/ffmpeg-bin && ln -s $(command -v ffmpeg) $res/ffmpeg-bin/ffmpeg && ln -s $(command -v ffprobe) $res/ffmpeg-bin/ffprobe
+# the pinned lapse, for its tests (writes into the installed upstream package):
+ASSY_ASSETS_DIR=$res .venv/bin/python scripts/prebake_engines.py
 
 cd backend && SUBSYNCLAB_MEDIA_ROOTS='["/path/to/media"]' ../.venv/bin/python -m uvicorn app.main:create_app --factory --port 8080
 cd frontend && npm ci && npm run dev        # proxies /api to :8080
@@ -92,6 +94,10 @@ Dependabot bumps the pinned `assy` version. CI then runs real engines
 (`backend/tests/test_real_sync.py`) against synthetic speech with a known
 subtitle offset, so a bump that breaks the adapter or the engines fails before
 merge.
+
+lapse is not a Python package, so Dependabot does not see it. It is pinned by
+version and checksum in `scripts/prebake_engines.py`; bump it there by hand and
+CI checks that the new release still syncs.
 
 ## Releases
 
