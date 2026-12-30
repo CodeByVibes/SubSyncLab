@@ -52,6 +52,8 @@ Local real-engine tests skip without `espeak-ng`; the container run and CI cover
 - **suba is installed on its own (`pip install --no-deps --target /opt/suba`), never into the main venv:
   its top-level `main.py` clashes with upstream's `main` package. It runs as a separate CLI
   process from `sync_worker.py` (`_run_suba`), timing-only, without PyAV and Whisper.
+- **lapse is pinned** by version and SHA-256 in `scripts/prebake_engines.py`, which
+  the image build and CI both run. Dependabot does not see it; bump it by hand.
 - **PyQt6 trimming happens in the Dockerfile `pyenv` stage.** Pruning in the runtime
   stage does not shrink the layers. `prune_pyqt6.py` exits non-zero if the trimmed
   package stops importing; treat that as a signal, not something to bypass.

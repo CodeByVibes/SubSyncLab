@@ -13,6 +13,11 @@ depending on whether they change behaviour.
 
 ## [Unreleased]
 
+### Changed
+- lapse 2.6.1, now pinned by version and checksum and covered by the real-engine
+  tests. Builds used to take whatever release was newest.
+- suba 0.8.4: synced `.ass` subtitles keep their styles.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added
