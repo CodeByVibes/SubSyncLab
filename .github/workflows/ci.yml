@@ -30,11 +30,11 @@ jobs:
           ln -s "$(command -v ffprobe)" "$res/ffmpeg-bin/ffprobe"
       # suba lives in its own directory (its `main.py` would clash with upstream's package).
       - run: pip install --no-deps --target "$GITHUB_WORKSPACE/.suba" -r backend/requirements-suba.txt
-      # The pinned lapse, unpacked where upstream looks for it in a writable install.
-      - name: Install lapse
+      # The pinned lapse and Whisper, unpacked where upstream looks in a writable install.
+      - name: Install lapse and Whisper
         run: |
           res="$(python -c 'import importlib.util as u, pathlib; print(pathlib.Path(u.find_spec("main").origin).parent / "resources")')"
-          ASSY_ASSETS_DIR="$res" python scripts/prebake_engines.py
+          ASSY_ASSETS_DIR="$res" python scripts/prebake_engines.py --whisper
       - run: python -m pytest -q -rs
         working-directory: backend
         env:

@@ -4,9 +4,13 @@ Run at image build time so the container needs no internet at runtime.
   lapse          the lapse binary (+ silero VAD model)  ~32 MB
   whisper        whisper-cli + ggml-base.bin            ~162 MB   (--whisper)
 
-lapse is pinned here (version and SHA-256) because upstream's downloader can
-only fetch the latest release. To bump it, change both constants; the digest is
-in the release's SHA256SUMS. tests/test_real_sync.py checks the result.
+Everything is pinned here by version and SHA-256, because upstream's downloaders
+take whatever is newest. tests/test_real_sync.py checks the result.
+
+To bump lapse, change its two constants; the digest is in the release's
+SHA256SUMS. To bump whisper.cpp, use a bNNNN build release (the vX.Y.Z releases
+carry no binaries) and the digest GitHub shows for the ubuntu-x64 archive. The
+model revision is a commit of huggingface.co/ggerganov/whisper.cpp.
 
 Usage: python prebake_engines.py [--whisper]
 """
@@ -30,6 +34,55 @@ ASSETS = os.environ.get("ASSY_ASSETS_DIR", "/opt/assy-assets")
 LAPSE_VERSION = "2.6.1"
 LAPSE_SHA256 = "d5262236f418312d63848d32484843037f8ea65a497eda40b3890ababa6c6460"  # linux-amd64.tar.gz
 LAPSE_URL = f"https://github.com/Schwponaco-org/lapse/releases/download/v{LAPSE_VERSION}/lapse-linux-amd64.tar.gz"
+
+WHISPER_BUILD = "b5907"  # whisper.cpp 1.9.6
+WHISPER_SHA256 = "a6199027fe5b4239c84171d2bca4c0ff44ec86a515494d5a39b237b212d429bd"  # ubuntu-x64.tar.gz
+WHISPER_URL = (f"https://github.com/ggml-org/whisper.cpp/releases/download/{WHISPER_BUILD}/"
+               "whisper-bin-ubuntu-x64.tar.gz")
+MODEL_NAME = "ggml-base.bin"
+MODEL_REVISION = "5359861c739e955e79d9a303bcbc70fb988958b1"
+MODEL_SHA256 = "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"
+MODEL_URL = f"https://huggingface.co/ggerganov/whisper.cpp/resolve/{MODEL_REVISION}/{MODEL_NAME}"
+
+
+def download(url: str, sha256: str, dest: Path) -> None:
+    """Stream url to dest, keeping it only if the checksum matches."""
+    part = dest.with_name(dest.name + ".part")
+    digest = hashlib.sha256()
+    with urllib.request.urlopen(url, timeout=120) as response, part.open("wb") as out:
+        while chunk := response.read(1 << 20):
+            digest.update(chunk)
+            out.write(chunk)
+    if digest.hexdigest() != sha256:
+        part.unlink()
+        raise RuntimeError(f"{url}: SHA-256 is {digest.hexdigest()}, expected {sha256}")
+    part.replace(dest)
+
+
+def fetch_whisper(dest: Path) -> tuple[Path, Path]:
+    dest.mkdir(parents=True, exist_ok=True)
+    archive = dest / "whisper.tar.gz"
+    download(WHISPER_URL, WHISPER_SHA256, archive)
+    # Only what upstream keeps: whisper-cli and its libraries, flat, links included.
+    with tarfile.open(archive, mode="r:gz") as tar:
+        for member in tar.getmembers():
+            name = os.path.basename(member.name)
+            if name != "whisper-cli" and ".so" not in name:
+                continue
+            target = dest / name
+            target.unlink(missing_ok=True)
+            if member.issym() or member.islnk():
+                target.symlink_to(os.path.basename(member.linkname))
+            elif source := tar.extractfile(member):
+                target.write_bytes(source.read())
+    archive.unlink()
+    exe = dest / "whisper-cli"
+    exe.chmod(0o755)
+    subprocess.run([str(exe), "--help"], capture_output=True, check=True,
+                   env={**os.environ, "LD_LIBRARY_PATH": str(dest)})
+    model = dest / MODEL_NAME
+    download(MODEL_URL, MODEL_SHA256, model)
+    return exe, model
 
 
 def fetch_lapse(dest: Path) -> Path:
@@ -61,12 +114,8 @@ def main() -> int:
     print(f"lapse: {exe} (version {LAPSE_VERSION})")
 
     if "--whisper" in sys.argv[1:]:
-        from main import cli  # noqa: F401  (puts upstream's main/ dir on sys.path)
-        from resources import whisper_download
-
-        whisper_download.DIST_BIN_PATH = os.path.join(ASSETS, "whisper")
-        cli_path, model_path = whisper_download.ensure_whisper(log_cb=print)
-        print(f"whisper: {cli_path}, {model_path}")
+        exe, model = fetch_whisper(Path(ASSETS, "whisper"))
+        print(f"whisper: {exe} (build {WHISPER_BUILD}), {model}")
     return 0
 
 
