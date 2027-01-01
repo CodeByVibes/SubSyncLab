@@ -9,4 +9,5 @@ data
 *.md
 !README.md
 !THIRD_PARTY.md
-subsynclab-data/assydocker-data/
+subsynclab-data/
+assydocker-data/

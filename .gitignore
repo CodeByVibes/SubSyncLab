@@ -11,3 +11,7 @@ subsynclab-data/
 # local deployment config; see docker-compose.example.yml
 docker-compose.yml
 assydocker-data/
+# local instructions for coding agents
+AGENTS.md
+CLAUDE.md
+.claude/

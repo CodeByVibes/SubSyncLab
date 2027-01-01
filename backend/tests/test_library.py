@@ -14,16 +14,16 @@ from app.main import create_app
 def lib(tmp_path):
     root = tmp_path / "media"
     outside = tmp_path / "secret"
-    (root / "Movies" / "The Greenest Grass").mkdir(parents=True)
+    (root / "Movies" / "The Paper Orchard").mkdir(parents=True)
     outside.mkdir()
     (outside / "passwd.mkv").write_bytes(b"x")
-    movie = root / "Movies" / "The Greenest Grass"
-    (movie / "The Greenest Grass.mp4").write_bytes(b"video")
-    (movie / "The Greenest Grass.swe.srt").write_text("1")
-    (movie / "The Greenest Grass.en.forced.srt").write_text("1")
-    (movie / "The Greenest Grass.srt").write_text("1")
-    (movie / "The Greenest Grass.swe.srt.bak").write_text("backup")
-    (movie / "The Greenest Grass.swe.srt.originalcopy").write_text("old")
+    movie = root / "Movies" / "The Paper Orchard"
+    (movie / "The Paper Orchard.mp4").write_bytes(b"video")
+    (movie / "The Paper Orchard.swe.srt").write_text("1")
+    (movie / "The Paper Orchard.en.forced.srt").write_text("1")
+    (movie / "The Paper Orchard.srt").write_text("1")
+    (movie / "The Paper Orchard.swe.srt.bak").write_text("backup")
+    (movie / "The Paper Orchard.swe.srt.originalcopy").write_text("old")
     (movie / "Other Film.srt").write_text("1")
     (movie / ".hidden.mkv").write_bytes(b"x")
     (root / "escape").symlink_to(outside)  # dir symlink out of the root
@@ -52,20 +52,20 @@ def test_listing_hides_escaping_links_and_hidden_files(lib):
     top = list_directory(str(lib), [lib])
     assert top.parent is None
     assert [e.name for e in top.entries] == ["Movies"]  # no 'escape', no 'link.mkv'
-    inner = list_directory(str(lib / "Movies" / "The Greenest Grass"), [lib])
+    inner = list_directory(str(lib / "Movies" / "The Paper Orchard"), [lib])
     assert inner.parent == str((lib / "Movies").resolve())
-    assert [e.name for e in inner.entries] == ["The Greenest Grass.mp4"]
+    assert [e.name for e in inner.entries] == ["The Paper Orchard.mp4"]
 
 
 def test_subtitles_keep_input_style_and_flags(lib):
-    video = list_directory(str(lib / "Movies" / "The Greenest Grass"), [lib]).entries[0]
+    video = list_directory(str(lib / "Movies" / "The Paper Orchard"), [lib]).entries[0]
     by_name = {s.name: s for s in video.subtitles}
-    assert set(by_name) == {"The Greenest Grass.srt", "The Greenest Grass.swe.srt",
-                            "The Greenest Grass.en.forced.srt"}  # not .bak/.originalcopy/other film
-    assert by_name["The Greenest Grass.swe.srt"].lang == "swe"
-    assert by_name["The Greenest Grass.en.forced.srt"].lang == "en"
-    assert by_name["The Greenest Grass.en.forced.srt"].flags == ["forced"]
-    assert by_name["The Greenest Grass.srt"].lang is None
+    assert set(by_name) == {"The Paper Orchard.srt", "The Paper Orchard.swe.srt",
+                            "The Paper Orchard.en.forced.srt"}  # not .bak/.originalcopy/other film
+    assert by_name["The Paper Orchard.swe.srt"].lang == "swe"
+    assert by_name["The Paper Orchard.en.forced.srt"].lang == "en"
+    assert by_name["The Paper Orchard.en.forced.srt"].flags == ["forced"]
+    assert by_name["The Paper Orchard.srt"].lang is None
 
 
 @pytest.mark.parametrize("name,expected", [
@@ -85,7 +85,7 @@ def test_parse_subtitle_name(name, expected):
 
 
 def test_search(lib):
-    assert [e.name for e in search_videos("greenest", [lib])] == ["The Greenest Grass.mp4"]
+    assert [e.name for e in search_videos("orchard", [lib])] == ["The Paper Orchard.mp4"]
     assert search_videos("passwd", [lib]) == []  # outside root, via symlink
     assert search_videos("", [lib]) == []
     assert len(search_videos("e", [lib], limit=1)) <= 1
@@ -96,10 +96,10 @@ def test_api(lib):
     with TestClient(create_app(settings)) as c:
         assert c.get("/api/library/roots").json() == [str(lib)]
         assert c.get("/api/library/browse").json()["entries"][0]["name"] == "Movies"
-        movie_dir = str(lib / "Movies" / "The Greenest Grass")
+        movie_dir = str(lib / "Movies" / "The Paper Orchard")
         assert c.get("/api/library/browse", params={"path": movie_dir}).status_code == 200
         assert c.get("/api/library/browse", params={"path": "/etc"}).status_code == 403
         assert c.get("/api/library/browse", params={"path": str(lib / "escape")}).status_code == 403
         assert c.get("/api/library/browse", params={"path": str(lib / "nope")}).status_code == 404
-        assert c.get("/api/library/browse", params={"path": movie_dir + "/The Greenest Grass.mp4"}).status_code == 404
-        assert c.get("/api/library/search", params={"q": "grass"}).json()[0]["kind"] == "video"
+        assert c.get("/api/library/browse", params={"path": movie_dir + "/The Paper Orchard.mp4"}).status_code == 404
+        assert c.get("/api/library/search", params={"q": "orchard"}).json()[0]["kind"] == "video"
