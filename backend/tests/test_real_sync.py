@@ -23,12 +23,20 @@ from app.engine import EngineProcess, run_engine
 
 
 
-def _lapse_exe() -> Path:
-    """Where upstream looks for lapse: its package if writable, else the user data folder."""
+def _engine_dir(name: str) -> Path:
+    """Where upstream looks for an engine: its package if writable, else the user data folder."""
     resources = Path(importlib.util.find_spec("main").origin).parent / "resources"
     base = resources if os.access(resources, os.W_OK) else Path(
         platformdirs.user_data_dir("AutoSubSync", appauthor=False))
-    return base / "lapse" / "lapse"
+    return base / name
+
+
+def _lapse_exe() -> Path:
+    return _engine_dir("lapse") / "lapse"
+
+
+def _has_whisper() -> bool:
+    return all((_engine_dir("whisper") / name).is_file() for name in ("whisper-cli", "ggml-base.bin"))
 
 
 def _pinned_lapse_version() -> str:
@@ -148,6 +156,34 @@ def test_engine_recovers_known_offset(film, tool):
 def test_lapse_is_the_pinned_version():
     out = subprocess.run([str(_lapse_exe()), "--version"], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == _pinned_lapse_version()
+
+
+@pytest.mark.skipif(not (REQUIRE_LAPSE or (_lapse_exe().is_file() and _has_whisper())),
+                    reason="lapse or whisper is not installed (see README Develop)")
+def test_lapse_filters_speech_with_whisper(film, tmp_path, monkeypatch):
+    # Without this check upstream would download the newest whisper instead.
+    assert _has_whisper(), "the pinned whisper is not installed"
+    # lapse reuses cached words, which would hide a whisper-cli that no longer runs.
+    monkeypatch.setenv("LAPSE_CACHE", str(tmp_path / "cache"))
+    monkeypatch.delenv("LAPSE_WHISPER_CLI", raising=False)
+    d, truth = film
+    request = {
+        "op": "sync", "tool": "lapse", "video": str(d / "film.mp4"), "subtitle": str(d / "shifted.srt"),
+        "output": str(tmp_path / "synced.srt"), "encoding": None, "embedded_subtitles": False,
+        "shift_ms": None, "config": {"lapse_use_whisper": True},
+    }
+    events: list[dict] = []
+    result = asyncio.run(run_engine(request, events.append, EngineProcess()))
+
+    assert result["ok"], result["message"]
+    log = "\n".join(e["line"] for e in events if e["type"] == "log")
+    # lapse succeeds even when whisper-cli fails ("heard 0 words"), and ignores
+    # what it heard below 50 words.
+    heard = re.search(r"Whisper heard (\d+) words", log)
+    assert heard and int(heard.group(1)) >= 50, log
+    starts = _parse_starts(Path(result["output"]).read_text(encoding="utf-8-sig"))
+    assert len(starts) == len(truth)
+    assert max(abs(a - b) for a, b in zip(starts, truth)) < 0.6
 
 
 def test_manual_shift(film):

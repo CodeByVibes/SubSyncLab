@@ -13,6 +13,11 @@ depending on whether they change behaviour.
 
 ## [Unreleased]
 
+### Changed
+- whisper.cpp (1.9.6, build b5907) and the `ggml-base` model are now pinned by
+  version and checksum, and covered by a real-engine test. Builds used to take
+  the newest of both.
+
 ## [0.2.1] - 2027-01-01
 
 ### Changed
