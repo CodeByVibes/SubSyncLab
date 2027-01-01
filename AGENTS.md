@@ -83,5 +83,5 @@ Local real-engine tests skip without `espeak-ng`; the container run and CI cover
 
 ## Task tracking
 
-Work is tracked in Plane, project "ASSYDocker" (identifier `ASSYDOCKER`). Open
+Work is tracked in Plane, project "SubSyncLab" (identifier `SSL`). Open
 items are in Backlog; check there before starting something new.

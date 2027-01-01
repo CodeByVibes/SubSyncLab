@@ -1,6 +1,6 @@
 """Output naming, backup and restore for synced subtitles.
 
-Rules (ASSYDOCKER-19):
+Rules (SSL-19):
   * the result is written next to the video as ``<video stem>.<tags>.srt``;
   * the language tag keeps the input's style (``swe`` stays ``swe``) and tag
     order (``forced``/``sdh`` flags are preserved);
