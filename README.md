@@ -7,6 +7,8 @@ Whisper) or [`suba`](https://github.com/xy3/suba). Upstream is used as a pinned 
 so its engines stay exactly as upstream ships them. SubSyncLab is an independent
 project and is not affiliated with AutoSubSync.
 
+![SubSyncLab: the media library, the sync options for the selected video and three finished jobs](docs/screenshot.png)
+
 * Reads videos **in place** from a mounted folder. Nothing is uploaded or copied.
 * Writes the result next to the video as `Movie.<lang>.srt`. The language tag
   keeps the style of the input (`swe` stays `swe`, `en` stays `en`), as do
