@@ -74,7 +74,7 @@
 
   <ul class="min-h-0 flex-1 overflow-y-auto py-1">
     {#each entries as entry (entry.path)}
-      {@const isSelected = selected?.path === entry.path}
+      {const isSelected = $derived(selected?.path === entry.path)}
       <li>
         <button
           class="relative flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800/70 {isSelected

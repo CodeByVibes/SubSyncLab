@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # ---- 1. Web UI ---------------------------------------------------------
-FROM node:22-bookworm-slim AS ui
+FROM node:26-bookworm-slim AS ui
 WORKDIR /ui
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
