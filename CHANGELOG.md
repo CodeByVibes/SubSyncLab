@@ -13,10 +13,13 @@ depending on whether they change behaviour.
 
 ## [Unreleased]
 
+## [0.2.1] - 2027-01-01
+
 ### Changed
 - lapse 2.6.1, now pinned by version and checksum and covered by the real-engine
   tests. Builds used to take whatever release was newest.
 - suba 0.8.4: synced `.ass` subtitles keep their styles.
+- Updated web server and web UI dependencies.
 
 ## [0.2.0] - 2026-12-09
 
@@ -80,7 +83,8 @@ First public release.
 - `docker-compose.example.yml`, CI with real-engine sync tests, and Dependabot
   for the upstream pin and other dependencies.
 
-[Unreleased]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/CodeByVibes/SubSyncLab/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/CodeByVibes/SubSyncLab/releases/tag/v0.1.0
